@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: rajvadi-anish-sinh-api
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: SERVER_PUBLIC_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GALLERY_JWT_SECRET
+        generateValue: true
+      - key: MEDIA_SIGNING_SECRET
+        generateValue: true
+      - key: SEED_ADMIN_EMAIL
+        value: admin@rajvadianishsinh.in
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
