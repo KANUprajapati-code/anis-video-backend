@@ -2,16 +2,25 @@
 
 Node.js, Express, and MongoDB Atlas API powering the Rajvadi Anish Sinh wedding photography platform, Admin Dashboard, and Private Client Gallery delivery system.
 
-## Render Deployment
+## Deployment (Vercel Serverless or Render)
 
-1. Connect `KANUprajapati-code/anis-video-backend` to **Render** as a Web Service (uses `render.yaml`).
-2. Set the required environment variables in Render Dashboard:
-   - `NODE_ENV=production`
-   - `MONGODB_URI=<your MongoDB Atlas connection string>`
-   - `CLIENT_URL=https://<your-vercel-domain>`
-   - `SERVER_PUBLIC_URL=https://<your-render-service>.onrender.com`
-   - `SEED_ADMIN_EMAIL=admin@rajvadianishsinh.in`
-   - `SEED_ADMIN_PASSWORD=<strong password>`
-   - Optional: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (recommended for persistent uploads on Render)
-   - Optional: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `NOTIFY_EMAIL_TO`
-3. Deploy and verify `GET /api/health`.
+### Required Environment Variables
+Set these in your hosting dashboard (**Vercel Project Settings → Environment Variables** or **Render Environment**):
+- `NODE_ENV=production`
+- `MONGODB_URI=<your MongoDB Atlas connection string with /rajvadi_anish_sinh?retryWrites=true&w=majority>`
+- `CLIENT_URL=https://<your-vercel-frontend-domain>`
+- `JWT_SECRET=<strong random secret>`
+- `GALLERY_JWT_SECRET=<strong random secret>`
+- `MEDIA_SIGNING_SECRET=<strong random secret>`
+- `SEED_ADMIN_EMAIL=admin@rajvadianishsinh.in`
+- `SEED_ADMIN_PASSWORD=<strong password>`
+- Recommended for persistent media uploads: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+
+> **Important:** In **MongoDB Atlas → Network Access**, add `0.0.0.0/0` so Vercel/Render serverless IPs can connect to your database.
+
+### Vercel Serverless Deployment
+- `vercel.json` + `api/index.js` are pre-configured (`includeFiles: "uploads/public/demo/**"`).
+- After deploying, verify `GET /api/health` returns `{"status":"ok","brand":"Rajvadi Anish Sinh"}`.
+
+### Render Deployment
+- `render.yaml` is pre-configured (`npm install` → `npm start`, health check `/api/health`).

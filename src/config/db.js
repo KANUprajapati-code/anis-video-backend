@@ -4,11 +4,15 @@ import env from './env.js';
 let memoryServer = null;
 
 export async function connectDatabase(customUri) {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
   const uri = customUri === 'memory' ? '' : (customUri ?? env.mongodbUri);
 
   if (!uri) {
-    if (env.nodeEnv === 'production') {
-      throw new Error('MONGODB_URI must be set in production.');
+    if (env.nodeEnv === 'production' || process.env.VERCEL) {
+      throw new Error('MONGODB_URI environment variable is required in production/Vercel.');
     }
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     memoryServer = await MongoMemoryServer.create();

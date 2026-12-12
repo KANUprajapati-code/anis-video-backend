@@ -7,7 +7,7 @@ import publicRoutes from './routes/publicRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import clientGalleryRoutes from './routes/clientGalleryRoutes.js';
 import { getSitemapXml, getRobotsTxt } from './controllers/publicController.js';
-import { PUBLIC_UPLOAD_DIR } from './services/storageService.js';
+import { PUBLIC_UPLOAD_DIR, RUNTIME_UPLOAD_DIR } from './services/storageService.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -47,6 +47,9 @@ export function createApp() {
 
   // Serve ONLY intentionally public uploaded assets (never private_storage)
   app.use('/uploads/public', express.static(PUBLIC_UPLOAD_DIR));
+  if (RUNTIME_UPLOAD_DIR !== PUBLIC_UPLOAD_DIR) {
+    app.use('/uploads/public', express.static(RUNTIME_UPLOAD_DIR));
+  }
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', brand: 'Rajvadi Anish Sinh' });

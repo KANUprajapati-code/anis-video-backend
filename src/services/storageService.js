@@ -8,7 +8,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const PUBLIC_UPLOAD_DIR = path.resolve(__dirname, '../../uploads/public');
-export const PRIVATE_STORAGE_DIR = path.resolve(__dirname, '../../private_storage');
+export const RUNTIME_UPLOAD_DIR = process.env.VERCEL
+  ? '/tmp/rajvadi_public_uploads'
+  : PUBLIC_UPLOAD_DIR;
+export const PRIVATE_STORAGE_DIR = process.env.VERCEL
+  ? '/tmp/rajvadi_private_storage'
+  : path.resolve(__dirname, '../../private_storage');
 
 async function ensureDir(dirPath) {
   await fs.mkdir(dirPath, { recursive: true });
@@ -50,7 +55,7 @@ export async function savePublicMedia(file, folder = 'portfolio') {
     };
   }
 
-  const targetDir = path.join(PUBLIC_UPLOAD_DIR, safeFolder);
+  const targetDir = path.join(RUNTIME_UPLOAD_DIR, safeFolder);
   await ensureDir(targetDir);
   const ext = getSafeExtension(file.originalname, file.mimetype);
   const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
