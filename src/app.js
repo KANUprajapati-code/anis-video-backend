@@ -61,10 +61,18 @@ export function createApp() {
   app.use(express.json({ limit: '4mb' }));
   app.use(express.urlencoded({ extended: true }));
 
+  const staticCacheOptions = {
+    maxAge: '30d',
+    etag: true,
+    setHeaders: (res) => {
+      res.setHeader('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400');
+    },
+  };
+
   // Serve ONLY intentionally public uploaded assets (never private_storage)
-  app.use('/uploads/public', express.static(PUBLIC_UPLOAD_DIR));
+  app.use('/uploads/public', express.static(PUBLIC_UPLOAD_DIR, staticCacheOptions));
   if (RUNTIME_UPLOAD_DIR !== PUBLIC_UPLOAD_DIR) {
-    app.use('/uploads/public', express.static(RUNTIME_UPLOAD_DIR));
+    app.use('/uploads/public', express.static(RUNTIME_UPLOAD_DIR, staticCacheOptions));
   }
 
   app.get('/', (_req, res) => {
@@ -105,7 +113,12 @@ export function createApp() {
   app.get('/sitemap.xml', getSitemapXml);
   app.get('/robots.txt', getRobotsTxt);
 
-  app.use('/api/public', publicRoutes);
+  app.use('/api/public', (req, res, next) => {
+    if (req.method === 'GET') {
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=120');
+    }
+    next();
+  }, publicRoutes);
   app.use('/api/client-gallery', clientGalleryRoutes);
   app.use('/api/admin', adminRoutes);
 
