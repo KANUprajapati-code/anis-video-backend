@@ -132,6 +132,15 @@ const websiteSettingsSchema = new mongoose.Schema(
         type: String,
         default: 'https://www.threads.net/@rajvadi__anish_sinh__81',
       },
+      instagramReels: [
+        {
+          title: { type: String, trim: true, default: '' },
+          tag: { type: String, trim: true, default: 'GUJARAT' },
+          instagramPostUrl: { type: String, trim: true, default: '' },
+          posterImageUrl: { type: String, trim: true, default: '' },
+          videoUrl: { type: String, trim: true, default: '' },
+        },
+      ],
     },
     packages: {
       type: [packageItemSchema],
